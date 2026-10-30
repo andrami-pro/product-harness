@@ -1,8 +1,6 @@
 # Glossary
 
-**Box**: a step that produces something: a prototype, a spec, code, a report. Agents take these on.
-
-**Diamond**: a step that decides something: is there demand, did the test pass, is it worth continuing. Diamonds stay with people. They come from a flowchart: boxes make, diamonds choose.
+**Decision**: a point in product work where someone chooses: is there demand, did the test pass, is it worth continuing. Agents can prepare a decision; a person makes it.
 
 **Bet**: one product decision written so reality can grade it, with a metric, a target, a date and what happens on a miss. One file in `docs/bets/`. _Avoid_: assumption, hypothesis, when you mean the file.
 

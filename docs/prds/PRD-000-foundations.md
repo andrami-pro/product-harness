@@ -20,7 +20,7 @@ Product managers who work in a repo with a coding agent such as Claude Code or P
 
 ## The map
 
-Product work alternates boxes, which produce, and diamonds, which decide. Agents take on the boxes. This repo works on the diamonds.
+Product work alternates steps that produce something and decisions. Agents take on more of the first. This repo works on the second.
 
 ```mermaid
 flowchart LR
