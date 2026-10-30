@@ -1,0 +1,15 @@
+{
+  "name": "product-harness",
+  "owner": {
+    "name": "Andrés Ramírez · andrami",
+    "url": "https://andrami.pro"
+  },
+  "plugins": [
+    {
+      "name": "product-harness",
+      "source": "./plugins/product-harness",
+      "description": "Write product decisions as bets reality can grade. A zero-dependency gate fails invented quotes, unapproved irreversible bets and overdue bets nobody graded. A missed bet passes."
+    }
+  ],
+  "description": "A harness for the decision side of product work, for product managers who work in a repo with a coding agent."
+}

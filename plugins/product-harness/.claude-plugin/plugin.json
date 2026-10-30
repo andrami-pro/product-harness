@@ -1,0 +1,11 @@
+{
+  "name": "product-harness",
+  "description": "Write product decisions as bets reality can grade. A zero-dependency gate fails invented quotes, unapproved irreversible bets and overdue bets nobody graded. A missed bet passes.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Andrés Ramírez · andrami",
+    "url": "https://andrami.pro"
+  },
+  "repository": "https://github.com/andrami-pro/product-harness",
+  "license": "MIT"
+}

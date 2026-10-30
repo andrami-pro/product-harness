@@ -1,0 +1,12 @@
+{
+  "//": "Copy to private-terms.json (gitignored) and fill in. These are the terms that must never reach a public file: client names, prospect names, internal project codenames. scripts/validate.mjs scans every file git would publish.",
+  "//substring": "Matched anywhere, ignoring case, including glued to a neighbour (`acme` fires on `acme_agent`). This is the default: a leak rarely arrives surrounded by spaces.",
+  "substring": [
+    "client-name",
+    "internal-codename"
+  ],
+  "//fenced": "Matched only when not surrounded by letters. Use for short terms that hide inside innocent words.",
+  "fenced": [
+    "xx-yy"
+  ]
+}

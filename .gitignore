@@ -1,0 +1,10 @@
+# Private leak-gate terms: never publish (see private-terms.example.json)
+private-terms.json
+
+# Generated code graph
+graphify-out/
+
+# Local status surface, not part of the product
+STATUS.md
+scripts/project-status.sh
+docs/status-md-convention.md
