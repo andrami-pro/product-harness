@@ -10,9 +10,9 @@ updated: 2026-10-30
 
 ## Problem
 
-Coding agents made building cheap. Building already has a harness around it: tests, preflight, an independent reviewer, a rubric. Deciding what to build has none.
+Coding agents made building cheap. Building already has a harness around it: tests, preflight, an independent reviewer, a rubric. Deciding what to build has checks of its own, such as discovery, evals and A/B tests, but they come late, cost people's time, and have nothing like a compiler.
 
-A product decision written in a document meets no check. An agent can summarize an interview and invent a quote. A success prediction can sit in a backlog for months without anyone grading it. An irreversible change can go out on one person's word. Skill packs run while the document is being written, and nothing runs weeks later, when the date passes.
+An agent can summarize an interview and invent a quote. A success prediction can sit in a backlog for months without anyone grading it. An irreversible change can go out on one person's word. Skill packs run while the document is being written, and nothing runs weeks later, when the date passes.
 
 ## Who it is for
 

@@ -2,7 +2,7 @@
 
 A gate for product decisions, for product managers who work in a repo with a coding agent.
 
-Coding agents made building cheap, and code has tests, a preflight and a reviewer around it. A product decision has a document nobody reopens. I run a harness for building, published as [harness-audit](https://github.com/andrami-pro/harness-audit); this repo starts the same idea for deciding what to build. It teaches no frameworks and builds nothing.
+Coding agents made building cheap, and code has tests, a preflight and a reviewer around it. Product decisions get checked too, through discovery, evals and A/B tests, but late, at the cost of people's time, and with nothing like a compiler. I run a harness for building, published as [harness-audit](https://github.com/andrami-pro/harness-audit); this repo starts the same idea for deciding what to build. It teaches no frameworks and builds nothing.
 
 v0.1 is one skill and one gate.
 
