@@ -3,12 +3,19 @@
 // Exit 0 pass, 1 fail, 2 not verified, the same three states as the bet gate.
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SKILL = 'plugins/product-harness/skills/product-bet';
+const SKILLS_DIR = 'plugins/product-harness/skills';
+const SKILLS = ['ab-readout', 'demand-test', 'grill', 'hand-off', 'interview-notes', 'product-bet', 'prototype-question'];
+const SCRIPTS = [
+  'ab-readout/abtest.mjs',
+  'hand-off/check-tickets.mjs',
+  'interview-notes/check-quotes.mjs',
+  'product-bet/check.mjs',
+].map((path) => `${SKILLS_DIR}/${path}`);
 const REQUIRED_FILES = [
   'README.md',
   'AGENTS.md',
@@ -18,11 +25,13 @@ const REQUIRED_FILES = [
   'private-terms.example.json',
   'docs/constitution.md',
   'docs/prds/PRD-000-foundations.md',
+  'docs/bet-file.md',
+  'CREDITS.md',
   '.claude-plugin/marketplace.json',
   'plugins/product-harness/.claude-plugin/plugin.json',
-  `${SKILL}/SKILL.md`,
-  `${SKILL}/check.mjs`,
-  `${SKILL}/templates/bet.md`,
+  ...SKILLS.map((name) => `${SKILLS_DIR}/${name}/SKILL.md`),
+  ...SCRIPTS,
+  `${SKILLS_DIR}/product-bet/templates/bet.md`,
 ];
 const LINE_BUDGETS = { 'README.md': 150, 'AGENTS.md': 200 };
 
@@ -56,17 +65,30 @@ function checkManifests() {
 
 // Hosts parse frontmatter leniently and GitHub does not, so an unquoted ": " must fail here first.
 function checkFrontmatter() {
-  const text = read(`${SKILL}/SKILL.md`);
-  const block = text.match(/^---\n([\s\S]*?)\n---\n/);
-  if (!block) {
-    fail('frontmatter', 'SKILL.md has no frontmatter');
-    return;
+  const offenders = [];
+  for (const name of SKILLS) {
+    const block = read(`${SKILLS_DIR}/${name}/SKILL.md`).match(/^---\n([\s\S]*?)\n---\n/);
+    if (!block) {
+      offenders.push(`${name}: no frontmatter`);
+      continue;
+    }
+    if (!new RegExp(`^name: ${name}$`, 'm').test(block[1])) offenders.push(`${name}: name does not match its folder`);
+    const line = block[1]
+      .split('\n')
+      .find((entry) => /^ *[a-z-]+: /.test(entry) && !/^ *[a-z-]+: "/.test(entry) && entry.indexOf(': ') !== entry.lastIndexOf(': '));
+    if (line) offenders.push(`${name}: unquoted value contains a colon: ${line.trim()}`);
   }
-  const offender = block[1]
-    .split('\n')
-    .find((line) => /^[a-z-]+: /.test(line) && !/^[a-z-]+: "/.test(line) && line.indexOf(': ') !== line.lastIndexOf(': '));
-  if (offender) fail('frontmatter', `unquoted value contains a colon: ${offender}`);
-  else pass('frontmatter');
+  if (offenders.length) fail('frontmatter', offenders.join('; '));
+  else pass(`frontmatter (${SKILLS.length} skills)`);
+}
+
+// The constitution's fourth principle: a skill that does not say what it misses does not ship.
+function checkBlindSpots() {
+  const silent = SKILLS.filter((name) => !/^## Blind spots$/m.test(read(`${SKILLS_DIR}/${name}/SKILL.md`)));
+  const listed = readdirSync(join(ROOT, SKILLS_DIR)).filter((name) => !SKILLS.includes(name));
+  if (silent.length) fail('blind spots', `no "## Blind spots" section: ${silent.join(', ')}`);
+  else if (listed.length) fail('blind spots', `skill folder not listed in validate.mjs: ${listed.join(', ')}`);
+  else pass('blind spots');
 }
 
 function checkLineBudgets() {
@@ -76,13 +98,16 @@ function checkLineBudgets() {
 }
 
 // The gate has to stay copyable with cp -R: standard library only, and no network.
-function checkGateIsSelfContained() {
-  const source = read(`${SKILL}/check.mjs`);
-  const imports = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1]);
-  const foreign = imports.filter((name) => !name.startsWith('node:'));
-  if (foreign.length) fail('self-contained gate', `non-standard import: ${foreign.join(', ')}`);
-  else if (/\bfetch\(|node:https?|node:net/.test(source)) fail('self-contained gate', 'network access');
-  else pass('self-contained gate');
+function checkGatesAreSelfContained() {
+  const offenders = [];
+  for (const path of SCRIPTS) {
+    const source = read(path);
+    const foreign = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1]).filter((name) => !name.startsWith('node:'));
+    if (foreign.length) offenders.push(`${path}: non-standard import ${foreign.join(', ')}`);
+    else if (/\bfetch\(|node:https?|node:net/.test(source)) offenders.push(`${path}: network access`);
+  }
+  if (offenders.length) fail('self-contained gates', offenders.join('; '));
+  else pass(`self-contained gates (${SCRIPTS.length})`);
 }
 
 // Findings withhold the matched term: a public log must not repeat what the gate protects.
@@ -115,8 +140,10 @@ function checkPrivateTerms() {
 }
 
 function checkTests() {
-  const result = spawnSync(process.execPath, ['--test', 'tests/check.test.mjs'], { cwd: ROOT, encoding: 'utf8' });
-  if (result.status === 0) pass('tests');
+  const files = readdirSync(join(ROOT, 'tests')).filter((name) => name.endsWith('.test.mjs')).map((name) => `tests/${name}`);
+  const result = spawnSync(process.execPath, ['--test', ...files], { cwd: ROOT, encoding: 'utf8' });
+  const count = (result.stdout.match(/^(?:#|ℹ) pass (\d+)/m) ?? [])[1];
+  if (result.status === 0) pass(`tests (${count})`);
   else fail('tests', (result.stdout.match(/^# fail \d+/m) ?? ['did not run'])[0]);
 }
 
@@ -124,8 +151,9 @@ for (const step of [
   checkRequiredFiles,
   checkManifests,
   checkFrontmatter,
+  checkBlindSpots,
   checkLineBudgets,
-  checkGateIsSelfContained,
+  checkGatesAreSelfContained,
   checkPrivateTerms,
   checkTests,
 ]) {

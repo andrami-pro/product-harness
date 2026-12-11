@@ -36,3 +36,10 @@ node <this skill's folder>/check.mjs docs/bets
 - Exit 2: a `NOT VERIFIED` line names something the script could not see, such as a quote behind a URL. Report it as not verified, in those words.
 
 The last line is the scoreboard: `2 hit, 3 missed, 1 void, 3 open`.
+
+## Blind spots
+
+- A `Check on` moved forward, or a `Target` edited after the fact. Git history shows both; the gate does not look.
+- `Approved by` is text, and an agent can write it too.
+- A quote match proves the words are in the file, not that the file is a real interview.
+- Whether the decision was good. The gate checks that it was followed to its date.

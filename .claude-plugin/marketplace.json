@@ -8,8 +8,8 @@
     {
       "name": "product-harness",
       "source": "./plugins/product-harness",
-      "description": "Write product decisions as bets reality can grade. A zero-dependency gate fails invented quotes, unapproved irreversible bets and overdue bets nobody graded. A missed bet passes."
+      "description": "Skills for product managers, one per stage of the product cycle, each with what checks it and what it does not detect. Zero-dependency gates fail invented quotes, unsigned one-way doors and bets nobody graded. A missed bet passes."
     }
   ],
-  "description": "A harness for the decision side of product work, for product managers who work in a repo with a coding agent."
+  "description": "Skills for the decision side of product work, for product managers who work in a repo with a coding agent."
 }

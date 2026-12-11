@@ -1,6 +1,6 @@
 # 0001. Gates, not frameworks
 
-Status: accepted, 2026-10-30
+Status: accepted, 2026-10-30; amended by [0004](0004-skills-by-stage.md) on 2026-11-19
 
 ## Context
 

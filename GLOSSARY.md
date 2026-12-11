@@ -31,3 +31,27 @@
 **Gate**: a check that decides by exit code. Here, `check.mjs`.
 
 **Harness**: everything around the model that makes the work come out right.
+
+**Stage**: one of the six parts of the product cycle this repo follows: observe, bet, test demand, prototype, ship, learn.
+
+**Transcript**: the raw record of an interview, saved in the repo as text. The only thing a quote is checked against.
+
+**Notes**: one file per interview, pointing at its transcript. Anything between quote marks in it is read as the customer's words.
+
+**Grill**: an interview of the user, in rounds, before a bet is written.
+
+**Demand test**: a test of whether enough people want a thing, written as a bet before it runs.
+
+**Prototype**: throwaway code that answers one written question.
+
+**Hand-off**: turning one approved bet into tickets for a build loop.
+
+**Ticket**: one file a build loop can run, with its blockers, its door and its review level.
+
+**Door**: `one-way` when a ticket is costly to undo, `two-way` otherwise. A one-way door is signed by a person.
+
+**Review**: how closely a person reads what a ticket produced: `core` in full, `known` skimmed, `periphery` left to the build loop.
+
+**Readout**: what an A/B test showed, with the arithmetic done by a script.
+
+**Blind spot**: something a skill or its gate does not detect. Every skill lists its own.

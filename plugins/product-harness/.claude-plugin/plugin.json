@@ -1,7 +1,7 @@
 {
   "name": "product-harness",
-  "description": "Write product decisions as bets reality can grade. A zero-dependency gate fails invented quotes, unapproved irreversible bets and overdue bets nobody graded. A missed bet passes.",
-  "version": "0.1.0",
+  "description": "Skills for product managers, one per stage of the product cycle, each with what checks it and what it does not detect. Zero-dependency gates fail invented quotes, unsigned one-way doors and bets nobody graded. A missed bet passes.",
+  "version": "0.2.0",
   "author": {
     "name": "Andrés Ramírez · andrami",
     "url": "https://andrami.pro"

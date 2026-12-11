@@ -1,36 +1,37 @@
 # product-harness
 
-A gate for product decisions, for product managers who work in a repo with a coding agent.
+Skills for product managers who work in a repo with a coding agent: one per stage of the product cycle, each saying what checks it and what it does not detect.
 
-Coding agents made building cheap, and code has tests, a preflight and a reviewer around it. Product decisions get checked too, through discovery, evals and A/B tests, but late, at the cost of people's time, and with nothing like a compiler. I run a harness for building, published as [harness-audit](https://github.com/andrami-pro/harness-audit); this repo starts the same idea for deciding what to build. It teaches no frameworks and builds nothing.
+Coding agents made building cheap, and code has tests, a preflight and a reviewer around it. Product decisions get checked too, through discovery, evals and A/B tests, but late, at the cost of people's time, and with nothing like a compiler. I run a harness for building, published as [harness-audit](https://github.com/andrami-pro/harness-audit); this repo is the same idea for deciding what to build. It teaches no frameworks and builds nothing.
 
-v0.1 is one skill and one gate.
+## Six stages
+
+| Stage | Skill | Checked by |
+|---|---|---|
+| [1. Observe and plan](stages/01-observe.md) | `interview-notes` | a script: every quote is in the transcript |
+| [2. Understand the problem and bet](stages/02-bet.md) | `grill`, `product-bet` | `grill`: nothing. `product-bet`: the bet gate |
+| [3. Test demand](stages/03-demand.md) | `demand-test` | the bet gate, on a bet committed before the test |
+| [4. Prototype and validate](stages/04-prototype.md) | `prototype-question` | nothing |
+| [5. Build and ship](stages/05-ship.md) | `hand-off` | a script: approved bet, signed one-way doors |
+| [6. Learn and repeat](stages/06-learn.md) | `ab-readout`, `product-bet` | a script does the arithmetic; the bet gate grades |
+
+Each stage page says what the agent does, what a person decides, the risk, and gives a prompt to copy.
 
 ## A bet
 
-A bet is a product decision written so reality can grade it.
+A bet is a product decision written so reality can grade it: a metric, a target, a date, and what happens on a miss.
 
 ```markdown
-# 04 — Usage-based pricing
-
-Status: approved
-Owner: ana
-Approved by: ben
-Reversible: no
-Metric: net revenue retention of the pilot cohort
-Source: docs/evidence/pilot-retention.csv
-Baseline: 96%
+Metric: net revenue retention of the pilot cohort, six months after the switch
 Target: >= 104%
-Check on: 2027-01-15
-If missed: move the pilot back to seats at renewal
+Check on: 2027-06-30
+If missed: stop the rollout to the other cohorts
 Actual:
-
-## Evidence
-
-- "I would pay for what we use, not for seats." | docs/interviews/p2.md
 ```
 
-## The gate
+[The whole file, field by field](docs/bet-file.md).
+
+## The gates
 
 ```text
 $ node check.mjs docs/bets
@@ -41,33 +42,35 @@ FAIL 03-silent-overdue.md: overdue since 2026-10-15: fill Actual, or write "Actu
 0 hit, 0 missed, 0 void, 3 open
 ```
 
-It fails a bet when:
-
-- a required field is missing or invalid;
-- a quote is not in its local source, word for word;
-- an approved irreversible bet has no approver, or its owner signed it;
-- its date has passed with no Actual;
-- its Actual is neither a number nor `void: reason`.
-
 A missed bet passes: somebody looked, and the bet was wrong. The gate objects when nobody looked. An overdue bet clears with one line, `Actual: void: reason`, and a decision resting on intuition can say so with `- none: hunch`.
 
-Code computes hit or missed. Every run ends on a scoreboard: `1 hit, 1 missed, 1 void, 1 open`.
+Three more scripts follow the same rules:
 
-Exit 0 is pass and 1 is fail. Exit 2 is not verified: a quote behind a URL, a number the script could not find, a folder with no bets. A check that could not run is never reported green.
+- `check-quotes.mjs` fails interview notes that quote a sentence the transcript does not hold.
+- `check-tickets.mjs` fails a ticket whose bet nobody approved, and a one-way door nobody signed.
+- `abtest.mjs` computes an A/B test, and refuses to answer when the visitors did not split as planned.
 
-Try it on the examples:
+Exit 0 is pass and 1 is fail. Exit 2 is not verified: a quote behind a URL, a number the script could not find, an empty folder. A check that could not run is never reported green.
+
+Try them on the examples:
 
 ```bash
-cd examples/acme && node ../../plugins/product-harness/skills/product-bet/check.mjs docs/bets --today 2026-11-02
-cd ../broken && node ../../plugins/product-harness/skills/product-bet/check.mjs docs/bets --today 2026-11-02
+S=$PWD/plugins/product-harness/skills
+cd examples/acme
+node $S/product-bet/check.mjs docs/bets --today 2026-11-19
+node $S/interview-notes/check-quotes.mjs docs/interviews/notes
+node $S/hand-off/check-tickets.mjs docs/tickets/04-usage-based-pricing
+node $S/ab-readout/abtest.mjs --control 500/10000 --variant 560/10050
 ```
+
+`examples/broken` holds one file per rule, each failing on its own.
 
 ## Install
 
-Any agent that reads `SKILL.md` folders: copy the folder. Tested on Pi.
+Any agent that reads `SKILL.md` folders: copy the folders you want. Each one carries its own script.
 
 ```bash
-cp -R plugins/product-harness/skills/product-bet <your agent's skills folder>/
+cp -R plugins/product-harness/skills/* <your agent's skills folder>/
 ```
 
 Claude Code:
@@ -77,30 +80,34 @@ Claude Code:
 /plugin install product-harness@product-harness
 ```
 
-The gate needs Node.js 20 or later and nothing else.
+The scripts need Node.js 20 or later and nothing else. `product-bet` has been tried on Pi; the other six have not been tried outside this repo's tests yet. [What has been run, and how to test a skill with and without it](docs/with-without.md).
 
 ## What this is not
 
-It is not a framework pack. For discovery, prioritization and PRD methods, use [phuryn/pm-skills](https://github.com/phuryn/pm-skills) or [deanpeters/Product-Manager-Skills](https://github.com/deanpeters/Product-Manager-Skills). Bets sit next to whatever you write there.
+It is not a framework pack. For discovery, prioritization and PRD methods, see [phuryn/pm-skills](https://github.com/phuryn/pm-skills) or [deanpeters/Product-Manager-Skills](https://github.com/deanpeters/Product-Manager-Skills).
 
-It does not build. For that side, see [harness-audit](https://github.com/andrami-pro/harness-audit).
+It does not build. For specs, implementation and review, see [mattpocock/skills](https://github.com/mattpocock/skills) and [harness-audit](https://github.com/andrami-pro/harness-audit).
 
-## Known holes
+## Blind spots
 
-- Moving a date forward is not detected.
-- `Approved by` is text, and an agent can write it too.
+Every skill ends on its own list. The three that matter most:
+
+- A date moved forward, or a target edited afterwards, is not detected. Git history shows both.
+- `Approved by` and `Signed by` are text, and an agent can write them too.
 - A quote match proves the words are in the file, not that the file is a real interview.
+
+The gates check that a decision was followed to its date. They do not say it was a good one.
 
 ## Read more
 
-- [PRD-000](docs/prds/PRD-000-foundations.md): the problem, the map, what comes next.
+- [PRD-000](docs/prds/PRD-000-foundations.md) and [PRD-001](docs/prds/PRD-001-skills-by-stage.md): the problem, what ships, the known holes.
 - [Constitution](docs/constitution.md): what will not change.
 - [Glossary](GLOSSARY.md): the words this repo uses.
 
 ## Contributing
 
-Run `node scripts/validate.mjs` before a pull request. Every new rule starts with a failing test. Examples stay fictional.
+Run `node scripts/validate.mjs` before a pull request. Every new rule starts with a failing test. Every skill ends on `## Blind spots`. Examples stay fictional.
 
-## License
+## Credits and license
 
-MIT. Maintained by [Andrés Ramírez](https://andrami.pro).
+Six skills started from work by Pawel Huryn and Matt Pocock: see [CREDITS.md](CREDITS.md). MIT. Maintained by [Andrés Ramírez](https://andrami.pro).
